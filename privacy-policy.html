@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familex — Privacy Policy</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #5b6270;
+    --accent: #3a5bfd;
+    --border: #e6e8ee;
+    --card: #f7f8fb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161c;
+      --text: #eef0f4;
+      --muted: #9aa1b1;
+      --accent: #7c93ff;
+      --border: #262a35;
+      --card: #1b1e26;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 20px 96px;
+  }
+  h1 {
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+  .updated {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+  }
+  h2 {
+    font-size: 19px;
+    margin-top: 40px;
+    margin-bottom: 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 32px;
+  }
+  h1 + .updated + h2:first-of-type,
+  section:first-of-type h2 {
+    border-top: none;
+    padding-top: 0;
+  }
+  p, li { color: var(--text); }
+  ul { padding-left: 20px; }
+  li { margin-bottom: 6px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0;
+  }
+  a { color: var(--accent); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 15px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th { color: var(--muted); font-weight: 600; }
+  footer {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Privacy Policy for Familex</h1>
+  <p class="updated">Effective date: August 13, 2026</p>
+
+  <p>
+    Familex ("the app", "we", "us") is a family expense and budget tracking app.
+    This policy explains what information the app collects, how it is used, and
+    the choices you have. It applies to the Familex mobile app and this page.
+  </p>
+
+  <h2>1. Who we are</h2>
+  <p>
+    Familex is developed and operated by an individual developer, Mahbub Hasan
+    Talukder ("the developer"). For any privacy question, contact:
+  </p>
+  <div class="card">
+    <strong>Email:</strong> <a href="mailto:mahbubhasanmht@gmail.com">mahbubhasanmht@gmail.com</a>
+  </div>
+
+  <h2>2. Information we collect</h2>
+  <p>We only collect information needed to run the app's core features:</p>
+  <table>
+    <tr><th>Category</th><th>Examples</th></tr>
+    <tr>
+      <td>Account &amp; authentication</td>
+      <td>Name, email address, and authentication identifiers, collected via
+        email/password sign-up or Google Sign-In.</td>
+    </tr>
+    <tr>
+      <td>Profile</td>
+      <td>Optional profile photo you choose to upload, display name, preferred
+        currency and language.</td>
+    </tr>
+    <tr>
+      <td>Financial data you enter</td>
+      <td>Transactions, amounts, categories, notes, and budgets you create in
+        the app.</td>
+    </tr>
+    <tr>
+      <td>Family data</td>
+      <td>If you create or join a family, your family membership and the
+        shared transactions/budgets visible to that family, consistent with
+        the roles and permissions you and other members set.</td>
+    </tr>
+    <tr>
+      <td>App preferences</td>
+      <td>Settings such as notification toggles and budget alert thresholds.</td>
+    </tr>
+    <tr>
+      <td>Diagnostics</td>
+      <td>Crash and error reports (e.g. device model, OS version, app version,
+        stack traces) collected automatically via Sentry to help us fix bugs.
+        These reports are not used to build an advertising profile.</td>
+    </tr>
+  </table>
+  <p>
+    We do not collect precise location data, contacts, or browsing history,
+    and we do not use the data described above for advertising.
+  </p>
+
+  <h2>3. How we use your information</h2>
+  <ul>
+    <li>To create and secure your account, and let you sign in.</li>
+    <li>To record, sync, and display your (and, in Family Mode, your family's) transactions and budgets.</li>
+    <li>To send the in-app/notification alerts you've opted into (e.g. budget alerts, family activity).</li>
+    <li>To diagnose crashes and fix bugs.</li>
+    <li>To respond to support requests you send us.</li>
+  </ul>
+
+  <h2>4. Who we share it with</h2>
+  <p>We do not sell your data. We share data only with service providers who
+    help us run the app, under their own privacy and security commitments:</p>
+  <ul>
+    <li><strong>Supabase</strong> — hosts our database, file storage (e.g. profile photos), and authentication.</li>
+    <li><strong>Google Sign-In</strong> — if you choose to sign in with Google, Google processes the sign-in on our behalf.</li>
+    <li><strong>Sentry</strong> — processes crash/error diagnostics described above.</li>
+  </ul>
+  <p>
+    If you use Family Mode, the transactions, budgets, and profile details you
+    share within a family are visible to the other members of that family,
+    according to the permissions of that family.
+  </p>
+
+  <h2>5. Data storage &amp; security</h2>
+  <p>
+    Your data is stored on Supabase infrastructure, encrypted in transit.
+    Access to your data is restricted using row-level security so that, outside
+    of Family Mode sharing described above, only you can read or write your
+    own records.
+  </p>
+
+  <h2>6. Data retention &amp; deletion</h2>
+  <p>
+    We keep your account and financial data for as long as your account is
+    active, so the app can function. You can request deletion of your account
+    and associated data at any time by emailing
+    <a href="mailto:mahbubhasanmht@gmail.com">mahbubhasanmht@gmail.com</a>
+    from the email address associated with your account. We will action
+    verified deletion requests within 30 days, except where we must retain
+    limited data to comply with a legal obligation.
+  </p>
+
+  <h2>7. Children's privacy</h2>
+  <p>
+    Familex is not directed at children, and we do not knowingly collect
+    information from children under 13 (or the minimum age required in your
+    country). If you believe a child has provided us data, contact us and
+    we will delete it.
+  </p>
+
+  <h2>8. Your rights</h2>
+  <p>
+    Depending on where you live, you may have rights to access, correct,
+    export, or delete your personal data, and to object to or restrict
+    certain processing. To exercise any of these rights, contact us at the
+    email above.
+  </p>
+
+  <h2>9. Changes to this policy</h2>
+  <p>
+    We may update this policy as the app changes. We'll update the effective
+    date above when we do. Continued use of the app after an update means you
+    accept the revised policy.
+  </p>
+
+  <h2>10. Contact us</h2>
+  <p>
+    Questions about this policy or your data? Email
+    <a href="mailto:mahbubhasanmht@gmail.com">mahbubhasanmht@gmail.com</a>.
+  </p>
+
+  <footer>
+    Familex Privacy Policy · Last updated August 13, 2026
+  </footer>
+
+</div>
+</body>
+</html>
