@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familex — Tester Feedback</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1a1d23;
+    --muted: #5b6270;
+    --accent: #3a5bfd;
+    --border: #e6e8ee;
+    --card: #f7f8fb;
+    --danger: #d1435b;
+    --ok: #1c8a53;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161c;
+      --text: #eef0f4;
+      --muted: #9aa1b1;
+      --accent: #7c93ff;
+      --border: #262a35;
+      --card: #1b1e26;
+      --danger: #ff7b90;
+      --ok: #4fd58b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 48px 20px 96px;
+  }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 20px 0 6px;
+  }
+  input[type="text"],
+  input[type="email"],
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .dropzone {
+    border: 1.5px dashed var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 14px;
+    background: var(--card);
+  }
+  .dropzone:hover { border-color: var(--accent); color: var(--accent); }
+  #fileInput { display: none; }
+  .thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .thumb {
+    position: relative;
+    width: 78px;
+    height: 78px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb button {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0,0,0,.6);
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  button[type="submit"] {
+    width: 100%;
+    margin-top: 28px;
+    padding: 14px 18px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button[type="submit"]:disabled { opacity: .6; cursor: default; }
+  .status {
+    margin-top: 16px;
+    font-size: 14px;
+    display: none;
+  }
+  .status.ok { color: var(--ok); display: block; }
+  .status.err { color: var(--danger); display: block; }
+  footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Tester Feedback</h1>
+  <p class="sub">
+    Thanks for testing Familex. Tell us what's working, what's broken, or what
+    feels off — a screenshot helps a lot if you're reporting a bug.
+  </p>
+
+  <form id="feedbackForm">
+    <label for="name">Name <span class="hint" style="margin:0;">(optional)</span></label>
+    <input type="text" id="name" name="name" autocomplete="name" placeholder="Your name">
+
+    <label for="email">Email <span class="hint" style="margin:0;">(optional, only if you want a reply)</span></label>
+    <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com">
+
+    <label for="feedback">Feedback</label>
+    <textarea id="feedback" name="feedback" required placeholder="What happened? Steps to reproduce, what you expected, etc."></textarea>
+
+    <label>Screenshots <span class="hint" style="margin:0;">(optional, up to 3)</span></label>
+    <div class="dropzone" id="dropzone">Tap to choose image(s)</div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">Max 3 images, 4&nbsp;MB each.</p>
+
+    <button type="submit" id="submitBtn">Send feedback</button>
+    <p class="status" id="status"></p>
+  </form>
+
+  <footer>
+    Familex closed testing · Also reachable in-app via More → Feedback ·
+    <a href="index.html">Back to legal pages</a>
+  </footer>
+</div>
+
+<script>
+  // Deployed Google Apps Script Web App URL (doPost) bound to the feedback
+  // Google Sheet. Set after deploying the script — see repo notes.
+  const SCRIPT_URL = 'REPLACE_WITH_APPS_SCRIPT_EXEC_URL';
+
+  const MAX_IMAGES = 3;
+  const MAX_BYTES = 4 * 1024 * 1024;
+
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const thumbs = document.getElementById('thumbs');
+  const form = document.getElementById('feedbackForm');
+  const statusEl = document.getElementById('status');
+  const submitBtn = document.getElementById('submitBtn');
+
+  let images = []; // { name, dataUrl }
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', async () => {
+    const files = Array.from(fileInput.files || []);
+    for (const file of files) {
+      if (images.length >= MAX_IMAGES) break;
+      if (!file.type.startsWith('image/')) continue;
+      if (file.size > MAX_BYTES) {
+        showStatus('One image was skipped — over 4 MB.', 'err');
+        continue;
+      }
+      const dataUrl = await readAsDataUrl(file);
+      images.push({ name: file.name, dataUrl });
+    }
+    fileInput.value = '';
+    renderThumbs();
+  });
+
+  function readAsDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderThumbs() {
+    thumbs.innerHTML = '';
+    images.forEach((img, i) => {
+      const div = document.createElement('div');
+      div.className = 'thumb';
+      div.innerHTML = '<img src="' + img.dataUrl + '" alt="screenshot">' +
+        '<button type="button" aria-label="Remove" data-i="' + i + '">×</button>';
+      thumbs.appendChild(div);
+    });
+    dropzone.style.display = images.length >= MAX_IMAGES ? 'none' : 'block';
+  }
+
+  thumbs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-i]');
+    if (!btn) return;
+    images.splice(Number(btn.dataset.i), 1);
+    renderThumbs();
+  });
+
+  function showStatus(msg, kind) {
+    statusEl.textContent = msg;
+    statusEl.className = 'status ' + kind;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (SCRIPT_URL.indexOf('REPLACE_WITH') === 0) {
+      showStatus('Feedback form is not wired up yet — missing script URL.', 'err');
+      return;
+    }
+
+    const payload = {
+      name: document.getElementById('name').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      feedback: document.getElementById('feedback').value.trim(),
+      images: images.map((img) => ({ name: img.name, data: img.dataUrl })),
+      userAgent: navigator.userAgent,
+      submittedAt: new Date().toISOString()
+    };
+
+    if (!payload.feedback) {
+      showStatus('Please write some feedback first.', 'err');
+      return;
+    }
+
+    submitBtn.disabled = true;
+    showStatus('Sending…', 'ok');
+
+    try {
+      // Apps Script web apps don't return usable CORS headers, so the
+      // response body can't be read from here. 'no-cors' + text/plain
+      // avoids a failing preflight; a resolved fetch means the request
+      // reached Google, which is the only signal available client-side.
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      form.reset();
+      images = [];
+      renderThumbs();
+      showStatus('Thanks! Your feedback was sent.', 'ok');
+    } catch (err) {
+      showStatus('Could not send feedback — check your connection and try again.', 'err');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
