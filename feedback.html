@@ -169,9 +169,14 @@
 </div>
 
 <script>
-  // Deployed Google Apps Script Web App URL (doPost) bound to the feedback
-  // Google Sheet. Set after deploying the script — see repo notes.
-  const SCRIPT_URL = 'REPLACE_WITH_APPS_SCRIPT_EXEC_URL';
+  // Public Supabase project ref + anon (publishable) key. The anon key is
+  // safe to ship client-side: RLS on web_tester_feedback and the
+  // tester-feedback-screenshots bucket only grants it INSERT, never
+  // SELECT/UPDATE/DELETE, so a tester can submit feedback but can't read,
+  // change, or delete anyone else's.
+  const SUPABASE_URL = 'https://qaorsvoqyqkgnpyriawr.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_kBzAfNS4lSvKyzU7E4RYoA_y0v12b8R';
+  const BUCKET = 'tester-feedback-screenshots';
 
   const MAX_IMAGES = 3;
   const MAX_BYTES = 4 * 1024 * 1024;
@@ -236,24 +241,30 @@
     statusEl.className = 'status ' + kind;
   }
 
+  async function uploadScreenshot(img, i) {
+    const blob = await (await fetch(img.dataUrl)).blob();
+    const ext = (img.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+    const path = new Date().toISOString().slice(0, 10) + '/' +
+      (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + i) + '.' + ext;
+
+    const res = await fetch(SUPABASE_URL + '/storage/v1/object/' + BUCKET + '/' + path, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type': blob.type || 'application/octet-stream'
+      },
+      body: blob
+    });
+    if (!res.ok) throw new Error('Screenshot upload failed (' + res.status + ')');
+    return BUCKET + '/' + path;
+  }
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    if (SCRIPT_URL.indexOf('REPLACE_WITH') === 0) {
-      showStatus('Feedback form is not wired up yet — missing script URL.', 'err');
-      return;
-    }
-
-    const payload = {
-      name: document.getElementById('name').value.trim(),
-      email: document.getElementById('email').value.trim(),
-      feedback: document.getElementById('feedback').value.trim(),
-      images: images.map((img) => ({ name: img.name, data: img.dataUrl })),
-      userAgent: navigator.userAgent,
-      submittedAt: new Date().toISOString()
-    };
-
-    if (!payload.feedback) {
+    const messageText = document.getElementById('feedback').value.trim();
+    if (!messageText) {
       showStatus('Please write some feedback first.', 'err');
       return;
     }
@@ -262,16 +273,29 @@
     showStatus('Sending…', 'ok');
 
     try {
-      // Apps Script web apps don't return usable CORS headers, so the
-      // response body can't be read from here. 'no-cors' + text/plain
-      // avoids a failing preflight; a resolved fetch means the request
-      // reached Google, which is the only signal available client-side.
-      await fetch(SCRIPT_URL, {
+      const screenshotPaths = [];
+      for (let i = 0; i < images.length; i++) {
+        screenshotPaths.push(await uploadScreenshot(images[i], i));
+      }
+
+      const res = await fetch(SUPABASE_URL + '/rest/v1/web_tester_feedback', {
         method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          name: document.getElementById('name').value.trim() || null,
+          email: document.getElementById('email').value.trim() || null,
+          message: messageText,
+          screenshot_urls: screenshotPaths,
+          user_agent: navigator.userAgent
+        })
       });
+      if (!res.ok) throw new Error('Submit failed (' + res.status + ')');
+
       form.reset();
       images = [];
       renderThumbs();
